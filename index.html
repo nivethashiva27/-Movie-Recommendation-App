@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🎬 Movie Recommendation App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    .section {
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin: 15px auto;
+      padding: 15px;
+      width: 320px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    input, select {
+      margin: 5px 0;
+      padding: 8px;
+      width: 90%;
+      border: 1px solid #aaa;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 5px;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #movieList {
+      list-style: none;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎬 Movie Recommendation App</h1>
+
+  <!-- Add Movie Section -->
+  <div class="section">
+    <h3>Add Movie</h3>
+    <input type="text" id="movieName" placeholder="Movie Name">
+    <select id="movieGenre">
+      <option value="Action">Action</option>
+      <option value="Comedy">Comedy</option>
+      <option value="Drama">Drama</option>
+      <option value="Sci-Fi">Sci-Fi</option>
+    </select>
+    <button onclick="addMovie()">Add Movie</button>
+  </div>
+
+  <!-- Rate Movie Section -->
+  <div class="section">
+    <h3>Rate Movie</h3>
+    <input type="text" id="rateName" placeholder="Movie Name">
+    <input type="number" id="rateValue" placeholder="Rating (1-10)">
+    <button onclick="rateMovie()">Rate</button>
+  </div>
+
+  <!-- Recommendations -->
+  <div class="section">
+    <h3>Recommendations</h3>
+    <button onclick="recommendMovies()">Get Recommendations</button>
+    <p id="recommendOutput">No recommendations yet.</p>
+  </div>
+
+  <!-- Movies List -->
+  <div class="section">
+    <h3>All Movies</h3>
+    <ul id="movieList"></ul>
+    <p id="avgRating"></p>
+  </div>
+
+  <script>
+    // ✅ Global scope: movies array
+    let movies = [];
+
+    // ✅ Hoisting Demo
+    recommendMovies(); // Called before definition (works with function declaration)
+
+    var rating; // hoisted variable → undefined initially
+    console.log("Hoisted rating variable:", rating);
+    rating = 5;
+
+    // ✅ addMovie() → Function Declaration
+    function addMovie() {
+      let name = document.getElementById("movieName").value;
+      let genre = document.getElementById("movieGenre").value;
+      if(name === "") return alert("Enter movie name!");
+      movies.push({ name, genre, rating: 0 });
+      displayMovies();
+      document.getElementById("movieName").value = "";
+    }
+
+    // ✅ rateMovie() → Function Expression
+    const rateMovie = function() {
+      let name = document.getElementById("rateName").value;
+      let value = parseInt(document.getElementById("rateValue").value);
+      let movie = movies.find(m => m.name.toLowerCase() === name.toLowerCase());
+      if(movie) {
+        movie.rating = value;
+        displayMovies();
+      } else {
+        alert("Movie not found!");
+      }
+    };
+
+    // ✅ recommendMovies() → Function Declaration (hoisted)
+    function recommendMovies() {
+      // Local scope
+      let recommended;
+
+      // ✅ Arrow function for filtering by rating
+      recommended = movies.filter(m => m.rating >= 8);
+
+      // ✅ Block scope with loop
+      for (let i = 0; i < recommended.length; i++) {
+        // block-scoped variable
+        let temp = recommended[i].name;
+      }
+
+      if (recommended.length === 0) {
+        document.getElementById("recommendOutput").innerText = "No high-rated movies yet!";
+      } else {
+        let names = recommended.map(m => m.name).join(", ");
+        document.getElementById("recommendOutput").innerText = "Recommended: " + names;
+      }
+    }
+
+    // ✅ Display all movies
+    function displayMovies() {
+      let list = document.getElementById("movieList");
+      list.innerHTML = "";
+
+      // sort() by rating
+      movies.sort((a,b) => b.rating - a.rating);
+
+      movies.forEach(m => {
+        let li = document.createElement("li");
+        li.innerText = `${m.name} (${m.genre}) - Rating: ${m.rating}`;
+        list.appendChild(li);
+      });
+
+      // some() check if any movie > 9
+      let hasTop = movies.some(m => m.rating > 9);
+      console.log("Any movie rating > 9?", hasTop);
+
+      // reduce() → average rating
+      if(movies.length > 0) {
+        let avg = movies.reduce((sum, m) => sum + m.rating, 0) / movies.length;
+        document.getElementById("avgRating").innerText = "Average Rating: " + avg.toFixed(2);
+      } else {
+        document.getElementById("avgRating").innerText = "";
+      }
+    }
+  </script>
+</body>
+</html>
